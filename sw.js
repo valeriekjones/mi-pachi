@@ -1,5 +1,5 @@
 // Mi Pachi offline helper: always tries the newest version first when online, falls back to the saved copy with no wifi.
-const CACHE = "mi-pachi-v9";
+const CACHE = "mi-pachi-v10";
 const FILES = ["./", "index.html", "local-db.js", "seed.json", "manifest.webmanifest", "pachi-icon-180.png", "pachi-icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

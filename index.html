@@ -1032,7 +1032,7 @@ function renderPostcard(){
   const ids=Object.keys(S.post||{}).sort().reverse();if(!ids.includes(cur))ids.unshift(cur);
   const arch=ids.length>1?`<div class="parch" aria-label="Past postcards">${ids.slice(0,30).map(x=>`<button data-pv="${x}" aria-pressed="${x===id}">${pd(x.slice(1)).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</button>`).join("")}</div>`:"";
   const site=S.set.site||"";
-  const siteRow=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14px"><label for="psite" style="font-weight:800">Your site:</label><input id="psite" value="${esc(site)}" placeholder="Add your town when you know it" style="flex:1 1 200px;background:#fff;color:#2B1B3D;border-color:#F0DFC2;padding:6px 10px"></div>`;
+  const siteRow=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14px"><label for="psite" style="font-weight:800">Your site:</label><input id="psite" value="${esc(site)}" placeholder="Add your town when you know it" style="flex:1 1 200px;background:#fff;color:#2B1B3D;border-color:#F0DFC2;padding:6px 10px"><label for="pdepart" style="font-weight:800">Leaving for Peru:</label><input id="pdepart" inputmode="numeric" value="${esc(S.set.depart||"")}" placeholder="YYYY-MM-DD" style="flex:0 1 130px;background:#fff;color:#2B1B3D;border-color:#F0DFC2;padding:6px 10px"></div>`;
   if(!ed){$("pbody").innerHTML=`<div class="k">${isCur?"New postcard":"Postcard"} · ${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div><h3 style="margin:6px 90px 6px 0">📬 Pachi sent you a postcard</h3><p style="margin:0 90px 12px 0">A little Peruvian Spanish, a fun fact and what's coming up in Peru. New ones land every Monday and Thursday.</p><button class="pbtn alt" id="popen" ${pbusy?"disabled":""}>${pbusy?"Pachi is writing…":"Open it"}</button>${arch}${siteRow}`;return}
   const q=ed.quiz||{},qa=ed.quizPick;
   const now=(ed.peru_now||[]).slice(0,4).map(e=>`<li><b>${esc(e.title)}</b>${e.when?` · ${esc(e.when)}`:""}<br>${esc(e.blurb||"")}${e.url&&/^https:\/\//.test(e.url)?` <a href="${esc(e.url)}" target="_blank" rel="noopener">source</a>`:""}</li>`).join("");
@@ -1322,6 +1322,7 @@ document.addEventListener("change",e=>{
   if(e.target.id==="wsel"){fillForm(+e.target.value);return}
   if(e.target.id==="msel"){fillMonth(+e.target.value);return}
   if(e.target.id==="psite"){if(!db)return;S.set.site=e.target.value.trim();saveSet();render();return}
+  if(e.target.id==="pdepart"){if(!db)return;const v=e.target.value.trim();if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v)){alert("Type the date like 2027-04-25");return}S.set.depart=v||null;saveSet();render();return}
   if(/^rq\d$/.test(e.target.id))return;
   if(!db)return;const v=e.target.value===""?null:+e.target.value;
   const map={fstart:"start",fmon:"monthly",fallow:"allowance"};
