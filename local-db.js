@@ -29,7 +29,14 @@
     },
     restore(file) {
       const r = new FileReader();
-      r.onload = () => { try { const o = JSON.parse(r.result); if (!o || typeof o !== "object" || !o.steps) throw 0; store = o; save(); location.reload(); } catch (e) { alert("That file isn't a Mi año en Perú backup."); } };
+      r.onload = () => { try { const o = JSON.parse(r.result); if (!o || typeof o !== "object") throw 0;
+        if (o.pachiUpdate) { // an update from Claude: adds or edits goals, never touches your ticks
+          let n = 0;
+          for (const [col, docs] of Object.entries(o.add || {})) { store[col] = store[col] || {}; for (const [id, d] of Object.entries(docs)) if (!store[col][id]) { store[col][id] = d; n++; } }
+          for (const [col, docs] of Object.entries(o.patch || {})) { store[col] = store[col] || {}; for (const [id, d] of Object.entries(docs)) if (store[col][id]) { const keep = { done: store[col][id].done, doneAt: store[col][id].doneAt }; store[col][id] = { ...store[col][id], ...d }; if (col === "steps") Object.assign(store[col][id], keep); n++; } }
+          for (const [col, ids] of Object.entries(o.remove || {})) for (const id of ids) if (store[col] && store[col][id]) { delete store[col][id]; n++; }
+          save(); alert("🦙 Update added: " + n + " change" + (n === 1 ? "" : "s") + ". Your progress is untouched."); location.reload(); return; }
+        if (!o.steps) throw 0; if (Object.keys(store.steps || {}).length && !confirm("This replaces everything on this phone with the backup. Continue?")) return; store = o; save(); location.reload(); } catch (e) { alert("That file isn't a Mi Pachi backup or update."); } };
       r.readAsText(file);
     },
   };
